@@ -1,0 +1,490 @@
+import React, { useState } from 'react';
+import { Play, Award, Film, Check, X, MessageCircle, Menu, Mail, Phone } from 'lucide-react';
+
+const VideoEditorPortfolio = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    projectDetails: ''
+  });
+
+  const plans = [
+    {
+      name: 'Starter',
+      price: '₹15,000',
+      period: '/month',
+      features: [
+        '4 videos per month',
+        'Up to 3 minutes each',
+        'Basic color grading',
+        'Standard transitions',
+        '2 revision rounds',
+        '1080p export'
+      ],
+      popular: false
+    },
+    {
+      name: 'Growth',
+      price: '₹28,000',
+      period: '/month',
+      features: [
+        '8 videos per month',
+        'Up to 5 minutes each',
+        'Advanced color grading',
+        'Custom transitions & effects',
+        '3 revision rounds',
+        '4K export',
+        'Priority support',
+        'Motion graphics included'
+      ],
+      popular: true
+    },
+    {
+      name: 'Pro',
+      price: '₹50,000',
+      period: '/month',
+      features: [
+        'Unlimited videos',
+        'Any duration',
+        'Cinematic grading',
+        'Advanced VFX',
+        'Unlimited revisions',
+        '4K+ export',
+        '24/7 priority support',
+        'Dedicated editor',
+        'Sound design included'
+      ],
+      popular: false
+    }
+  ];
+
+  const projects = [
+    { title: 'Brand Campaign - Tech Startup', category: 'Commercial', duration: '2:30' },
+    { title: 'Wedding Highlight Reel', category: 'Events', duration: '4:15' },
+    { title: 'Product Launch Video', category: 'Marketing', duration: '1:45' },
+    { title: 'Documentary Short', category: 'Storytelling', duration: '8:20' },
+    { title: 'Social Media Content Pack', category: 'Digital', duration: '0:30' },
+    { title: 'Corporate Training Video', category: 'Corporate', duration: '5:00' }
+  ];
+
+  const handlePlanSelect = (plan) => {
+    setSelectedPlan(plan);
+    setIsModalOpen(true);
+  };
+
+  const handleInputChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  // Option A: Quick WhatsApp link with prefilled message
+  const sendViaWhatsAppLink = () => {
+    const phone = '919876543210'; // Replace with actual phone
+    const message = `Hi Shivam! I'm interested in the ${selectedPlan.name} plan (${selectedPlan.price}${selectedPlan.period}).
+
+Name: ${formData.name}
+Email: ${formData.email}
+Phone: ${formData.phone}
+Project Details: ${formData.projectDetails}
+
+Looking forward to working with you!`;
+    
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+    setIsModalOpen(false);
+    resetForm();
+  };
+
+  // Option B: Advanced backend webhook submission
+  const sendViaBackendAPI = async () => {
+    try {
+      const response = await fetch('/api/send-whatsapp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          plan: selectedPlan,
+          ...formData
+        })
+      });
+
+      if (response.ok) {
+        alert('Message sent successfully! Shivam will contact you soon.');
+        setIsModalOpen(false);
+        resetForm();
+      } else {
+        throw new Error('Failed to send message');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Failed to send message. Please try the WhatsApp button instead.');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      projectDetails: ''
+    });
+    setSelectedPlan(null);
+  };
+
+  const scrollToSection = (id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setIsMobileMenuOpen(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="text-2xl font-bold" style={{ color: '#4b2b1a' }}>
+              Shivam Jaiswal
+            </div>
+            
+            {/* Desktop Menu */}
+            <div className="hidden md:flex space-x-8">
+              <button onClick={() => scrollToSection('hero')} className="hover:text-[#c59b3f] transition">Home</button>
+              <button onClick={() => scrollToSection('work')} className="hover:text-[#c59b3f] transition">Work</button>
+              <button onClick={() => scrollToSection('plans')} className="hover:text-[#c59b3f] transition">Plans</button>
+              <button onClick={() => scrollToSection('contact')} className="hover:text-[#c59b3f] transition">Contact</button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button 
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Mobile Menu */}
+          {isMobileMenuOpen && (
+            <div className="md:hidden pb-4 space-y-2">
+              <button onClick={() => scrollToSection('hero')} className="block w-full text-left py-2 hover:text-[#c59b3f]">Home</button>
+              <button onClick={() => scrollToSection('work')} className="block w-full text-left py-2 hover:text-[#c59b3f]">Work</button>
+              <button onClick={() => scrollToSection('plans')} className="block w-full text-left py-2 hover:text-[#c59b3f]">Plans</button>
+              <button onClick={() => scrollToSection('contact')} className="block w-full text-left py-2 hover:text-[#c59b3f]">Contact</button>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section id="hero" className="relative h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#4b2b1a] via-[#6b4b3a] to-[#4b2b1a]">
+          <div className="absolute inset-0 bg-black/40"></div>
+        </div>
+        
+        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 animate-fade-in">
+            Crafting Visual Stories
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-200 mb-8">
+            Professional video editor with 3+ years turning ideas into cinematic experiences
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button 
+              onClick={() => scrollToSection('work')}
+              className="px-8 py-4 rounded-lg font-semibold text-white transition-all transform hover:scale-105 shadow-lg"
+              style={{ backgroundColor: '#c59b3f' }}
+            >
+              <Play className="inline-block w-5 h-5 mr-2" />
+              View Showreel
+            </button>
+            <button 
+              onClick={() => scrollToSection('plans')}
+              className="px-8 py-4 rounded-lg font-semibold transition-all transform hover:scale-105 shadow-lg border-2 border-white text-white hover:bg-white/10"
+            >
+              Explore Plans
+            </button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+          <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
+            <div className="w-1 h-3 bg-white/50 rounded-full mt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      {/* Work Section */}
+      <section id="work" className="py-20 px-4 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: '#4b2b1a' }}>
+              Featured Work
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              A showcase of projects that blend creativity with technical excellence
+            </p>
+          </div>
+
+          {/* Showreel Placeholder */}
+          <div className="mb-16 max-w-5xl mx-auto">
+            <div className="relative aspect-video bg-gradient-to-br from-[#4b2b1a] to-[#6b4b3a] rounded-2xl shadow-2xl overflow-hidden group cursor-pointer">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center bg-white/20 backdrop-blur-sm group-hover:bg-[#c59b3f] transition-all">
+                    <Play className="w-10 h-10 text-white" />
+                  </div>
+                  <p className="text-white text-2xl font-semibold">Watch Showreel</p>
+                  <p className="text-gray-300 mt-2">2:45 • Best of 2024</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Project Grid */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {projects.map((project, idx) => (
+              <div key={idx} className="group relative bg-gray-100 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                <div className="aspect-video bg-gradient-to-br from-[#4b2b1a] to-[#6b4b3a] flex items-center justify-center">
+                  <Film className="w-16 h-16 text-white/40 group-hover:text-white/60 transition" />
+                </div>
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-semibold px-3 py-1 rounded-full" style={{ backgroundColor: '#93c01f', color: 'white' }}>
+                      {project.category}
+                    </span>
+                    <span className="text-sm text-gray-500">{project.duration}</span>
+                  </div>
+                  <h3 className="font-bold text-lg" style={{ color: '#4b2b1a' }}>
+                    {project.title}
+                  </h3>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Monthly Subscription Plans */}
+      <section id="plans" className="py-20 px-4" style={{ backgroundColor: '#f9f7f4' }}>
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: '#4b2b1a' }}>
+              Monthly Subscription Plans
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Flexible plans designed for consistent content creators and businesses
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {plans.map((plan, idx) => (
+              <div 
+                key={idx} 
+                className={`relative bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all hover:scale-105 ${
+                  plan.popular ? 'ring-4 ring-[#93c01f]' : ''
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute top-0 right-0 px-4 py-1 text-sm font-bold text-white rounded-bl-lg" style={{ backgroundColor: '#93c01f' }}>
+                    POPULAR
+                  </div>
+                )}
+                
+                <div className="p-8">
+                  <h3 className="text-2xl font-bold mb-2" style={{ color: '#4b2b1a' }}>
+                    {plan.name}
+                  </h3>
+                  <div className="mb-6">
+                    <span className="text-4xl font-bold" style={{ color: '#c59b3f' }}>
+                      {plan.price}
+                    </span>
+                    <span className="text-gray-600">{plan.period}</span>
+                  </div>
+                  
+                  <ul className="space-y-3 mb-8">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-start">
+                        <Check className="w-5 h-5 mr-2 flex-shrink-0" style={{ color: '#93c01f' }} />
+                        <span className="text-gray-700">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <button
+                    onClick={() => handlePlanSelect(plan)}
+                    className="w-full py-3 rounded-lg font-semibold text-white transition-all hover:shadow-lg"
+                    style={{ backgroundColor: plan.popular ? '#93c01f' : '#c59b3f' }}
+                  >
+                    Get Started
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 px-4 bg-white">
+        <div className="max-w-4xl mx-auto text-center">
+          <Award className="w-16 h-16 mx-auto mb-6" style={{ color: '#c59b3f' }} />
+          <h2 className="text-4xl font-bold mb-4" style={{ color: '#4b2b1a' }}>
+            Let's Create Something Amazing
+          </h2>
+          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+            Whether it's a one-time project or ongoing collaboration, I'm here to bring your vision to life.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a 
+              href="mailto:shivam@example.com"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-lg font-semibold text-white transition-all hover:shadow-lg"
+              style={{ backgroundColor: '#4b2b1a' }}
+            >
+              <Mail className="w-5 h-5 mr-2" />
+              Email Me
+            </a>
+            <a 
+              href="tel:+919876543210"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-lg font-semibold transition-all hover:shadow-lg border-2"
+              style={{ borderColor: '#c59b3f', color: '#c59b3f' }}
+            >
+              <Phone className="w-5 h-5 mr-2" />
+              Call Now
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-8 px-4 text-center text-gray-600 border-t">
+        <p>© 2024 Shivam Jaiswal. All rights reserved.</p>
+      </footer>
+
+      {/* Persistent WhatsApp Button */}
+      <a
+        href="https://wa.me/919876543210?text=Hi%20Shivam!%20I'd%20like%20to%20hire%20you%20for%20a%20project."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 w-16 h-16 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-110 z-50"
+        style={{ backgroundColor: '#93c01f' }}
+        aria-label="Hire me on WhatsApp"
+      >
+        <MessageCircle className="w-8 h-8 text-white" />
+      </a>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-8 relative animate-scale-in">
+            <button
+              onClick={() => {
+                setIsModalOpen(false);
+                resetForm();
+              }}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            <h3 className="text-2xl font-bold mb-2" style={{ color: '#4b2b1a' }}>
+              Subscribe to {selectedPlan?.name}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {selectedPlan?.price}{selectedPlan?.period}
+            </p>
+
+            <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+              <input
+                type="text"
+                name="name"
+                placeholder="Your Name *"
+                value={formData.name}
+                onChange={handleInputChange}
+                required
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c59b3f] focus:border-transparent outline-none"
+              />
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address *"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c59b3f] focus:border-transparent outline-none"
+              />
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Phone Number *"
+                value={formData.phone}
+                onChange={handleInputChange}
+                required
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c59b3f] focus:border-transparent outline-none"
+              />
+              <textarea
+                name="projectDetails"
+                placeholder="Tell me about your project..."
+                value={formData.projectDetails}
+                onChange={handleInputChange}
+                rows="3"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c59b3f] focus:border-transparent outline-none"
+              ></textarea>
+
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={sendViaWhatsAppLink}
+                  className="w-full py-3 rounded-lg font-semibold text-white transition-all hover:shadow-lg flex items-center justify-center"
+                  style={{ backgroundColor: '#93c01f' }}
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Send via WhatsApp
+                </button>
+                
+                <button
+                  type="button"
+                  onClick={sendViaBackendAPI}
+                  className="w-full py-3 rounded-lg font-semibold transition-all hover:shadow-lg border-2"
+                  style={{ borderColor: '#c59b3f', color: '#c59b3f' }}
+                >
+                  Submit & Get Contacted
+                </button>
+              </div>
+            </form>
+
+            <p className="text-xs text-gray-500 mt-4 text-center">
+              I'll respond within 24 hours to discuss your project
+            </p>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        @keyframes fade-in {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scale-in {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+          animation: fade-in 1s ease-out;
+        }
+        .animate-scale-in {
+          animation: scale-in 0.3s ease-out;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default VideoEditorPortfolio;
